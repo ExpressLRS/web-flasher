@@ -3,6 +3,7 @@ import {ref, watch, watchPostEffect} from 'vue';
 import {store} from '../js/state';
 import {t} from '../i18n'
 import {compareSemanticVersions} from '../js/version';
+import LuaInstallDialog from '../components/LuaInstallDialog.vue';
 
 let firmware = ref(null);
 let flashBranch = ref(false);
@@ -11,7 +12,7 @@ let versions = ref([]);
 let vendors = ref([]);
 let radios = ref([]);
 let targets = ref([]);
-let luaUrl = ref(null);
+let luaDialog = ref(false);
 let hasUrlParams = ref(false);
 
 function setTargetFromParams() {
@@ -146,17 +147,6 @@ watchPostEffect(() => {
   if (!keepTarget) store.target = null
 })
 
-watch([() => store.version, () => store.firmware], () => {
-  let file = 'elrs.lua'
-  versions.value.forEach(item => {
-    console.log(item)
-    if (item.value === store.version && item.title < '4.0.0') {
-      file = 'elrsV3.lua'
-    }
-  })
-  luaUrl = store.version ? `./assets/${store.firmware}/${store.version}/lua/${file}` : null
-})
-
 watch(() => store.target, (v, _oldValue) => {
   if (v) {
     store.vendor = v.vendor
@@ -185,8 +175,7 @@ function flashType() {
              :disabled="!store.vendor || hasUrlParams"/>
     <VAutocomplete :items="targets" v-model="store.target" density="compact" :label="t('WebFlasher.HardwareTarget')"
              :disabled="!store.version || hasUrlParams"/>
-    <a :href="luaUrl" download>
-      <VBtn :disabled="!luaUrl">{{ t('ConfiguratorView.DownloadLUAScript') }}</VBtn>
-    </a>
+    <VBtn prepend-icon="mdi-sd" @click="luaDialog = true">{{ t('WebFlasher.InstallLuaScript') }}</VBtn>
+    <LuaInstallDialog v-model="luaDialog"/>
   </VContainer>
 </template>

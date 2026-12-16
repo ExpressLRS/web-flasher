@@ -104,7 +104,10 @@
     "ZipDownloadWarning": "The firmware files are contained in {{filename}} and should be extracted before upload to the device for flashing.",
     "FailedConnectDevice": "Failed to connect to device. Restart the device and try again.",
     "ConnectSerialUart": "Connect to serial UART",
-    "VrxHardwareSelectionDescription": "Choose the video receiver type and hardware to flash."
+    "VrxHardwareSelectionDescription": "Choose the video receiver type and hardware to flash.",
+    "LuaScripts": "Radio Lua Scripts",
+    "LuaScriptsDescription": "Install the ExpressLRS configuration tool, bind phrase manager and widgets onto your radio's SD card",
+    "InstallLuaScript": "Install Lua Script"
   },
   "FirmwareVersionForm": {
     "Releases": "Releases"
@@ -129,5 +132,29 @@
   },
   "SerialConnectionForm": {
     "Connect": "Connect"
+  },
+  "LuaInstall": {
+    "Title": "Install ExpressLRS Lua Scripts",
+    "Version": "Version {{version}}",
+    "Package": "Scripts to install",
+    "PackageStandard": "ExpressLRS tools and widgets (EdgeTX 2.12.1+, ExpressLRS 3.5.4+)",
+    "PackageLegacy": "Legacy single-file script (older radios or firmware)",
+    "RemoveOld": "Remove old ExpressLRS scripts (elrs.lua, elrsV2.lua, elrsV3.lua)",
+    "StepConnect": "Connect your radio to this computer with a USB cable, turn it on and choose \"USB Storage (SD)\" when the radio asks how to connect.",
+    "StepSelect": "Click \"Select SD card\" and choose the radio's SD card drive itself, not a folder inside it.",
+    "StepAllow": "Allow the browser to edit files on the drive when it asks.",
+    "Unsupported": "This browser can't write to the SD card directly. Use a Chromium-based browser such as Chrome or Edge, or install the scripts manually.",
+    "Manual": "To install manually, extract this file onto the root of the radio's SD card:",
+    "NotSdCard": "\"{{folder}}\" doesn't look like the root of a radio SD card. Make sure you selected the drive itself and not a folder inside it.",
+    "InstallAnyway": "Install anyway",
+    "Installing": "Copying the scripts to the SD card. Don't unplug the radio.",
+    "Done": "Installed {{count}} files onto \"{{folder}}\".",
+    "Eject": "Now eject the radio's drive (Eject in Finder, or Safely Remove Hardware in Windows) before unplugging the USB cable.",
+    "RunScript": "On the radio, open the Tools menu (SYS) and select ExpressLRS.",
+    "Failed": "Installing the scripts failed: {{error}}",
+    "SelectSdCard": "Select SD card",
+    "Cancel": "Cancel",
+    "Back": "Back",
+    "Close": "Close"
   }
 }

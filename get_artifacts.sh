@@ -49,3 +49,13 @@ done
 
 MASTER=`grep '"master"' index.json | sed 's/.*: "\([^"]*\)".*/\1/'`
 cp -r $MASTER/hardware .
+
+# Download the latest ExpressLRS Lua scripts release
+cd ..
+rm -rf lua
+mkdir -p lua
+cd lua
+LUA_TAG=`curl -sL -o /dev/null -w "%{url_effective}" https://github.com/ExpressLRS/Lua/releases/latest | sed "s|.*/||"`
+curl -L -o expresslrs-lua.zip "https://github.com/ExpressLRS/Lua/releases/download/$LUA_TAG/expresslrs-lua-$LUA_TAG.zip"
+curl -L -o expresslrs-lua-legacy.zip "https://github.com/ExpressLRS/Lua/releases/download/$LUA_TAG/expresslrs-lua-legacy.zip"
+echo "{\"version\": \"$LUA_TAG\"}" > index.json

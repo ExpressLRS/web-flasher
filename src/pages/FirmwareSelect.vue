@@ -2,6 +2,10 @@
 import {store} from '../js/state';
 import {t} from '../i18n'
 import HoverCard from '../components/HoverCard.vue';
+import LuaInstallDialog from '../components/LuaInstallDialog.vue';
+import {ref} from 'vue';
+
+const luaDialog = ref(false);
 
 const emit = defineEmits(['onClick']);
 
@@ -65,6 +69,16 @@ function setFirmware(firmware, targetType) {
                     :text="t('WebFlasher.RaceTimerDescription')"/>
       </VCol>
     </VRow>
+  </div>
+  <div class="containerMain">
+    <div class="containerHeader">
+      <VCardTitle>{{ t('WebFlasher.LuaScripts') }}</VCardTitle>
+      <VCardSubtitle>{{ t('WebFlasher.LuaScriptsDescription') }}</VCardSubtitle>
+    </div>
+    <VBtn color="primary" size="large" prepend-icon="mdi-sd" @click="luaDialog = true">
+      {{ t('WebFlasher.InstallLuaScript') }}
+    </VBtn>
+    <LuaInstallDialog v-model="luaDialog"/>
   </div>
 </template>
 

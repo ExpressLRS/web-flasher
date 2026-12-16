@@ -40,6 +40,18 @@ export default defineConfig({
             },
           },
           {
+            // Lua scripts: prefer the latest release, fall back to the cached copy offline
+            urlPattern: /\/assets\/lua\/.*/i,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'lua-scripts',
+              networkTimeoutSeconds: 3,
+              expiration: {
+                maxEntries: 10,
+              },
+            },
+          },
+          {
             // Cache fonts
             urlPattern: /\/assets\/.*\.(ttf|eot|woff|woff2)/i,
             handler: 'CacheFirst',
