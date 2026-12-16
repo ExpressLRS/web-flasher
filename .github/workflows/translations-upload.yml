@@ -2,13 +2,9 @@ name: Upload translation keys
 
 concurrency: upload-crowdin
 
+# Translations are maintained in the repo for now; run manually to push to Crowdin
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - master
-    paths:
-      - 'public/locales/en/**'
 
 jobs:
   upload-message-keys-to-crowdin:

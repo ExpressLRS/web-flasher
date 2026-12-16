@@ -1,9 +1,8 @@
 name: Translations download
 
+# Translations are maintained in the repo for now; run manually to pull from Crowdin
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '00 3 * * 1'
 
 jobs:
   crowdin-translations-to-pr:
