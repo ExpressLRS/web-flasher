@@ -36,6 +36,8 @@ export const ready = i18n
   .init({
     fallbackLng: 'en',
     supportedLngs: supportedLanguages,
+    // Accept regional codes (zh-CN, de-DE...) for a supported base language; localePath maps them to its folder
+    nonExplicitSupportedLngs: true,
     load: 'currentOnly',
     backend: {loadPath: localePath},
   })
