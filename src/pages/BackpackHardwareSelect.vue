@@ -108,9 +108,11 @@ function flashType() {
 </script>
 
 <template>
+  <!-- Branch builds are not in the published site for now (GitHub Pages 1GB limit), so the toggle is hidden
   <VRow justify="end">
     <VSwitch v-model="flashBranch" :label="flashType()" color="secondary"/>
   </VRow>
+  -->
 
   <VContainer max-width="600px">
     <template v-if="store.targetType==='txbp'">
