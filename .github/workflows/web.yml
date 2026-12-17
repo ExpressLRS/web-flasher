@@ -19,6 +19,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v7
       - name: Get supported target version artifacts
@@ -29,7 +31,8 @@ jobs:
       - name: Build
         run: npm install && npm run build
       - name: Deploy to Cloudflare
-        if: github.ref_name == 'master'
+        # Skipped when the token secret isn't set (e.g. forks), so the build still passes
+        if: github.ref_name == 'master' && env.CLOUDFLARE_API_TOKEN != ''
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
