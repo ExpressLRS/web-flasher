@@ -210,6 +210,14 @@ export class Passthrough {
                     break
                 }
             }
+            // Betaflight 2026.12+ lists port assignments as 'set <feature>_uart = <port>'
+            if (line.startsWith('set rx_uart')) {
+                const config = line.match(/set rx_uart = (?<port>\S+)/)
+                if (config && config.groups.port !== 'NONE') {
+                    index = config.groups.port
+                    break
+                }
+            }
         }
         if (!index) {
             this.log('!!! RX Serial not found !!!!')
