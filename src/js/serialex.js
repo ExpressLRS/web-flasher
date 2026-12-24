@@ -90,8 +90,9 @@ export class TransportEx extends Transport {
                             this.reader = undefined
                             return ''
                         }
+                        const baudrate = this.baudrate // disconnect() clears it
                         await this.disconnect()
-                        await this.connect(this.baudrate)
+                        await this.connect(baudrate)
                         return ''
                     }
                     packet = this.appendArray(packet, value)

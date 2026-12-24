@@ -13,7 +13,7 @@
     "@zip.js/zip.js": "^2.27.0",
     "bluejay-rtttl-parse": "^2.0.2",
     "crypto-js": "^4.2.0",
-    "esptool-js": "^0.7.1",
+    "esptool-js": "^0.8.0",
     "file-saver": "^2.0.5",
     "i18next": "^27.2.13",
     "i18next-browser-languagedetector": "^8.3.1",

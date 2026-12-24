@@ -5,6 +5,14 @@ import {Passthrough} from './passthrough.js'
 import CryptoJS from 'crypto-js'
 import {MismatchError, WrongMCU} from "./error.js";
 
+// Address of UartDev.baud_rate in ROM RAM, for the chips whose stub (esp-flasher-stub 1.5) resets the baud rate.
+// ESP32: UartDev in esp32.rom.ld. ESP32-S3: esptool's UARTDEV_BUF_NO, less that field's offset (24) in UartDevice.
+// The ESP32-C3 stub does the same from esp-flasher-stub 2.2.
+const ROM_UART_BAUD_RATE = {
+    'ESP32': 0x3ffe019c,
+    'ESP32-S3': 0x3fcef134
+}
+
 export class ESPFlasher {
     constructor(device, type, method, config, options, firmwareUrl, term) {
         this.device = device
@@ -15,6 +23,20 @@ export class ESPFlasher {
         this.firmwareUrl = firmwareUrl
         this.term = term
         this.mainFirmware = type === 'TX' || type === 'RX'
+    }
+
+    // The stub in esptool-js 0.7+ sets the UART to the ROM's stored baud rate when it starts. The ROM always
+    // stores 115200, even if it auto-bauded to another rate, so passthrough at any other rate loses the stub.
+    // Store the real rate before the stub starts. https://github.com/espressif/esp-flasher-stub/issues/123
+    _keepStubBaudrate = (loader) => {
+        const runStub = loader.runStub.bind(loader)
+        loader.runStub = async () => {
+            const address = ROM_UART_BAUD_RATE[loader.chip.CHIP_NAME]
+            if (address && !loader.syncStubDetected && !loader.secureDownloadMode) {
+                await loader.writeReg(address, loader.romBaudrate)
+            }
+            return runStub()
+        }
     }
 
     connect = async () => {
@@ -57,6 +79,7 @@ export class ESPFlasher {
         this.esploader.romBaudrate = initbaud === undefined ? baudrate : initbaud
         this.esploader.baudrate = baudrate
         this.esploader.ESP_RAM_BLOCK = 0x0800 // we override otherwise flashing on BF will fail
+        this._keepStubBaudrate(this.esploader)
 
         let hasError
         const passthrough = new Passthrough(transport, this.term, this.config.firmware, baudrate)
