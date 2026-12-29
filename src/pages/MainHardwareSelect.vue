@@ -2,7 +2,7 @@
 import {ref, watch, watchPostEffect} from 'vue';
 import {store} from '../js/state';
 import {t} from '../i18n'
-import {compareSemanticVersions} from '../js/version';
+import {compareSemanticVersions, compareSemanticVersionsRC} from '../js/version';
 import LuaInstallDialog from '../components/LuaInstallDialog.vue';
 
 let firmware = ref(null);
@@ -130,7 +130,7 @@ watchPostEffect(() => {
         for (const [rk, r] of Object.entries(v)) {
           if (rk.startsWith(store.targetType) && (rk === store.radio || store.radio === null)) {
             for (const [ck, c] of Object.entries(r)) {
-              if (flashBranch.value || compareSemanticVersions(version, c.min_version) >= 0) {
+              if (flashBranch.value || compareSemanticVersionsRC(version, c.min_version) >= 0) {
                 targets.value.push({title: c.product_name, value: {vendor: vk, radio: rk, target: ck, config: c}})
                 if (store.target && store.target.vendor === vk && store.target.radio === rk && store.target.target === ck) {
                   store.target.config = c

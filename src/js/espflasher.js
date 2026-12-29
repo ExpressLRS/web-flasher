@@ -12,6 +12,7 @@ const ROM_UART_BAUD_RATE = {
     'ESP32': 0x3ffe019c,
     'ESP32-S3': 0x3fcef134
 }
+const ROM_DEFAULT_BAUD_RATE = 115200
 
 export class ESPFlasher {
     constructor(device, type, method, config, options, firmwareUrl, term) {
@@ -25,15 +26,24 @@ export class ESPFlasher {
         this.mainFirmware = type === 'TX' || type === 'RX'
     }
 
-    // The stub in esptool-js 0.7+ sets the UART to the ROM's stored baud rate when it starts. The ROM always
-    // stores 115200, even if it auto-bauded to another rate, so passthrough at any other rate loses the stub.
-    // Store the real rate before the stub starts. https://github.com/espressif/esp-flasher-stub/issues/123
+    // The ROM auto-bauds to our rate and the stub should carry on at that rate. The stub in esptool-js 0.7+ instead
+    // sets the UART to the ROM's stored baud rate, which stays at 115200 whatever the ROM auto-bauded to.
+    // Store the real rate before the stub starts. Remove this once esptool-js has a stub with the fix from
+    // https://github.com/espressif/esp-flasher-stub/pull/135
     _keepStubBaudrate = (loader) => {
         const runStub = loader.runStub.bind(loader)
         loader.runStub = async () => {
             const address = ROM_UART_BAUD_RATE[loader.chip.CHIP_NAME]
-            if (address && !loader.syncStubDetected && !loader.secureDownloadMode) {
-                await loader.writeReg(address, loader.romBaudrate)
+            const baudrate = loader.romBaudrate
+            if (address && baudrate !== ROM_DEFAULT_BAUD_RATE && !loader.syncStubDetected && !loader.secureDownloadMode) {
+                const stored = (await loader.readReg(address)) >>> 0
+                // It is already our rate when retrying without a chip reset
+                if (stored !== ROM_DEFAULT_BAUD_RATE && stored !== baudrate) {
+                    const message = `Cannot set the stub baud rate: expected ${ROM_DEFAULT_BAUD_RATE} at 0x${address.toString(16)} on ${loader.chip.CHIP_NAME}, found 0x${stored.toString(16)}`
+                    this.term.writeln(message)
+                    throw new Error(message)
+                }
+                await loader.writeReg(address, baudrate)
             }
             return runStub()
         }
